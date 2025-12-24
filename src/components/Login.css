@@ -1,0 +1,16 @@
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Remove 'learn_app/public/' from path */
+  background: url('/images/shopping-4424344.jpg') center/cover no-repeat;
+}
+
+.login-form {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 30px;
+  border-radius: 8px;
+  width: 300px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
