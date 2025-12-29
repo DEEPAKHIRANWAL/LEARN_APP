@@ -27,11 +27,19 @@ const Dashboard = ({ onLogout }) => {
     onLogout && onLogout();
   };
 
+
   const fetchUsers = async () => {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
       const response = await fetch("http://localhost:8282/user/all-user", {
+=======
+  const fetchTripDetails = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch("/api/trip-details", {
+>>>>>>> Stashed changes
         method: "GET",
         headers: {
           "Authorization": `Bearer ${token}`,
@@ -39,6 +47,7 @@ const Dashboard = ({ onLogout }) => {
         }
       });
       const data = await response.json();
+<<<<<<< Updated upstream
       
       // Check if current user is admin
       const currentUser = getUserData();
@@ -52,11 +61,26 @@ const Dashboard = ({ onLogout }) => {
     } catch (error) {
       console.error("Error fetching users:", error);
       setUsers(sampleUsers);
+=======
+      setTripDetails(data);
+    } catch (error) {
+      console.error("Error fetching trip details:", error);
+>>>>>>> Stashed changes
     } finally {
       setLoading(false);
     }
   };
 
+<<<<<<< Updated upstream
+=======
+  const handleMenuClick = (menuId) => {
+    setActiveMenu(menuId);
+    if (menuId === "Get Trip Details") {
+      fetchTripDetails();
+    }
+  };
+
+>>>>>>> Stashed changes
   const sampleUsers = [
     { id: 1, userId: "test@test.com", userName: "Shyamanand Jha", locked: "N", division: "N/A", facility: "N/A", warehouse: "N/A", role: "SUPER ADMIN", status: "Active" },
     { id: 2, userId: "essai.okta01@manitou-group.com", userName: "okta Manitou user", locked: "N", division: "N/A", facility: "N/A", warehouse: "N/A", role: "SUPER ADMIN", status: "Active" },
@@ -70,7 +94,7 @@ const Dashboard = ({ onLogout }) => {
 
   const menuItems = [
     { id: "users", label: "Users", icon: "👥" },
-    { id: "dispatcher", label: "Dispatcher", icon: "📋" },
+    { id: "Get Trip Details", label: "Dispatcher", icon: "📋" },
     { id: "inbound", label: "Inbound", icon: "📥" },
     { id: "machine-outbound", label: "Machine Outbound", icon: "🚛" },
     { id: "parts-outbound", label: "Parts Outbound", icon: "📦" },
@@ -133,7 +157,7 @@ const Dashboard = ({ onLogout }) => {
         {menuItems.map((item) => (
           <div
             key={item.id}
-            onClick={() => setActiveMenu(item.id)}
+            onClick={() => handleMenuClick(item.id)}
             style={{
               padding: "12px 20px",
               color: "#fff",
@@ -165,6 +189,59 @@ const Dashboard = ({ onLogout }) => {
           padding: "24px",
           boxShadow: "0 10px 25px rgba(0,0,0,0.1)"
         }}>
+          {activeMenu === "Get Trip Details" ? (
+            <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
+                <h2 style={{ margin: 0, fontSize: "24px", fontWeight: "700", color: "#2d3748" }}>Trip Details</h2>
+                <button 
+                  onClick={fetchTripDetails}
+                  disabled={loading}
+                  style={{
+                    padding: "12px 24px",
+                    backgroundColor: loading ? "#ccc" : "#667eea",
+                    color: "#fff",
+                    border: "none",
+                    borderRadius: "25px",
+                    cursor: loading ? "not-allowed" : "pointer",
+                    fontWeight: "500"
+                  }}
+                >
+                  {loading ? "Loading..." : "🔄 Refresh"}
+                </button>
+              </div>
+              {loading ? (
+                <div style={{ textAlign: "center", padding: "40px" }}>Loading trip details...</div>
+              ) : (
+                <div style={{ overflowX: "auto" }}>
+                  {tripDetails.length > 0 ? (
+                    <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                      <thead>
+                        <tr style={{ backgroundColor: "#f7fafc" }}>
+                          <th style={{ padding: "12px", textAlign: "left", borderBottom: "2px solid #e2e8f0" }}>Trip ID</th>
+                          <th style={{ padding: "12px", textAlign: "left", borderBottom: "2px solid #e2e8f0" }}>Status</th>
+                          <th style={{ padding: "12px", textAlign: "left", borderBottom: "2px solid #e2e8f0" }}>Date</th>
+                          <th style={{ padding: "12px", textAlign: "left", borderBottom: "2px solid #e2e8f0" }}>Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {tripDetails.map((trip, index) => (
+                          <tr key={index}>
+                            <td style={{ padding: "12px", borderBottom: "1px solid #e2e8f0" }}>{trip.id}</td>
+                            <td style={{ padding: "12px", borderBottom: "1px solid #e2e8f0" }}>{trip.status}</td>
+                            <td style={{ padding: "12px", borderBottom: "1px solid #e2e8f0" }}>{trip.date}</td>
+                            <td style={{ padding: "12px", borderBottom: "1px solid #e2e8f0" }}>{trip.details}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <div style={{ textAlign: "center", padding: "40px", color: "#666" }}>No trip details available</div>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
             <h2 style={{ margin: 0, fontSize: "24px", fontWeight: "700", color: "#2d3748" }}>Users Dashboard List</h2>
             <div style={{ display: "flex", gap: "10px" }}>
