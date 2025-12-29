@@ -7,6 +7,8 @@ const Dashboard = ({ onLogout }) => {
     userName: "",
     warehouse: ""
   });
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const getUserData = () => {
     try {
@@ -23,6 +25,36 @@ const Dashboard = ({ onLogout }) => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
     onLogout && onLogout();
+  };
+
+  const fetchUsers = async () => {
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch("http://localhost:8282/user/all-user", {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      });
+      const data = await response.json();
+      
+      // Check if current user is admin
+      const currentUser = getUserData();
+      const isAdmin = currentUser.role && (currentUser.role.includes('ADMIN') || currentUser.role.includes('SUPER'));
+      
+      if (!isAdmin) {
+        alert('Access granted! You have permission to view user data.');
+      }
+      
+      setUsers(data);
+    } catch (error) {
+      console.error("Error fetching users:", error);
+      setUsers(sampleUsers);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const sampleUsers = [
@@ -148,17 +180,21 @@ const Dashboard = ({ onLogout }) => {
               }}>
                 📊 Export to Excel
               </button>
-              <button style={{
-                padding: "12px 24px",
-                backgroundColor: "#667eea",
-                color: "#fff",
-                border: "none",
-                borderRadius: "25px",
-                cursor: "pointer",
-                fontWeight: "500",
-                transition: "all 0.3s ease"
-              }}>
-                ➕ Add User
+              <button 
+                onClick={fetchUsers}
+                disabled={loading}
+                style={{
+                  padding: "12px 24px",
+                  backgroundColor: loading ? "#ccc" : "#667eea",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "25px",
+                  cursor: loading ? "not-allowed" : "pointer",
+                  fontWeight: "500",
+                  transition: "all 0.3s ease"
+                }}
+              >
+                {loading ? "Loading..." : "👥 Show Users"}
               </button>
             </div>
           </div>
@@ -251,28 +287,28 @@ const Dashboard = ({ onLogout }) => {
                 </tr>
               </thead>
               <tbody>
-                {sampleUsers.map((user, index) => (
+                {(users.length > 0 ? users : sampleUsers).map((user, index) => (
                   <tr key={user.id} style={{ 
                     borderBottom: "1px solid #f1f5f9",
                     backgroundColor: index % 2 === 0 ? "#f8fafc" : "#fff",
                     transition: "background-color 0.3s ease"
                   }}>
                     <td style={{ padding: "16px 12px", fontWeight: "500" }}>{index + 1}</td>
-                    <td style={{ padding: "16px 12px", color: "#667eea", fontWeight: "500" }}>{user.userId}</td>
-                    <td style={{ padding: "16px 12px", fontWeight: "500" }}>{user.userName}</td>
-                    <td style={{ padding: "16px 12px" }}>{user.locked}</td>
-                    <td style={{ padding: "16px 12px" }}>{user.division}</td>
-                    <td style={{ padding: "16px 12px" }}>{user.facility}</td>
-                    <td style={{ padding: "16px 12px" }}>{user.warehouse}</td>
-                    <td style={{ padding: "16px 12px", fontWeight: "500" }}>{user.role}</td>
+                    <td style={{ padding: "16px 12px", color: "#667eea", fontWeight: "500" }}>{user.email || user.userId}</td>
+                    <td style={{ padding: "16px 12px", fontWeight: "500" }}>{user.username || user.userName}</td>
+                    <td style={{ padding: "16px 12px" }}>{user.locked || "N"}</td>
+                    <td style={{ padding: "16px 12px" }}>{user.division || "N/A"}</td>
+                    <td style={{ padding: "16px 12px" }}>{user.facility || "N/A"}</td>
+                    <td style={{ padding: "16px 12px" }}>{user.warehouse || "N/A"}</td>
+                    <td style={{ padding: "16px 12px", fontWeight: "500" }}>{user.roles ? user.roles.join(", ") : user.role}</td>
                     <td style={{ padding: "16px 12px" }}>
                       <span style={{
                         padding: "6px 12px",
                         borderRadius: "20px",
                         fontSize: "12px",
                         fontWeight: "500",
-                        backgroundColor: user.status === "Active" ? "#d4edda" : "#f8d7da",
-                        color: user.status === "Active" ? "#155724" : "#721c24"
+                        backgroundColor: user.status === "Active" || user.status === "ACTIVE" ? "#d4edda" : "#f8d7da",
+                        color: user.status === "Active" || user.status === "ACTIVE" ? "#155724" : "#721c24"
                       }}>
                         {user.status}
                       </span>
@@ -282,7 +318,7 @@ const Dashboard = ({ onLogout }) => {
                         width: "24px",
                         height: "24px",
                         borderRadius: "50%",
-                        backgroundColor: user.status === "Active" ? "#48bb78" : "#a0aec0",
+                        backgroundColor: user.status === "Active" || user.status === "ACTIVE" ? "#48bb78" : "#a0aec0",
                         cursor: "pointer",
                         transition: "all 0.3s ease",
                         boxShadow: "0 2px 4px rgba(0,0,0,0.1)"
