@@ -29,7 +29,7 @@ const Register = ({ goToLogin, verifiedEmail }) => {
     };
 
     try {
-      const response = await fetch("http://localhost:8282/api/auth/signup", {
+      const response = await fetch("http://13.127.4.79:8282/api/auth/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
