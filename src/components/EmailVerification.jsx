@@ -11,7 +11,7 @@ const EmailVerification = ({ onVerificationSuccess, goToLogin }) => {
     setLoading(true);
     
     try {
-      const response = await fetch("http://13.127.4.79:8282/api/auth/sendOtp-mail", {
+      const response = await fetch("http://13.233.133.222:8282/api/auth/sendOtp-mail", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -40,7 +40,7 @@ const EmailVerification = ({ onVerificationSuccess, goToLogin }) => {
     setLoading(true);
     
     try {
-      const response = await fetch(`http://13.127.4.79:8282/api/auth/verify-otp?code=${otp}&email=${email}`, {
+      const response = await fetch(`http://13.233.133.222:8282/api/auth/verify-otp?code=${otp}&email=${email}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

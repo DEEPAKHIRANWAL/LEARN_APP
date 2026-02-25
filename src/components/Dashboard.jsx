@@ -50,7 +50,7 @@ const Dashboard = ({ onLogout }) => {
     setLoading(true);
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch("http://13.127.4.79:8282/user/all-user", {
+      const response = await fetch("http://13.233.133.222:8282/user/all-user", {
         method: "GET",
         headers: {
           "Authorization": `Bearer ${token}`,

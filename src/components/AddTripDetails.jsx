@@ -30,7 +30,7 @@ const AddTripDetails = ({ onBack }) => {
     
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch("http://13.127.4.79:8282/api/trip", {
+      const response = await fetch("http://13.233.133.222:8282/api/trip", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
